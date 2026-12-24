@@ -59,7 +59,7 @@ Para ejecutar también los endpoints del chatbot (`/api/chat` y `/api/transcribe
 npx vercel dev
 ```
 
-> El proyecto se encuentra desplegado en producción en [lm-beige-two.vercel.app](https://lm-beige-two.vercel.app/).
+> El proyecto se encuentra desplegado en producción en [[lm-beige-two.vercel.app](https://lm-demo-ui.vercel.app/)](https://lm-demo-ui.vercel.app/).
 
 ## Rutas y endpoints principales
 
