@@ -1,75 +1,95 @@
-# LM
+# LiveMonitor (LM)
 
-<img width="1365" height="767" alt="Screenshot_1" src="https://github.com/user-attachments/assets/ddb57ba5-1119-4d3f-88d4-5fc77aaeaf7d" />
+Aplicación web de seguimiento financiero en tiempo real para consultar las tasas de cambio del **Dólar (USD)** y **Euro (EUR)** frente al **Bolívar (VES)** —tanto oficial (BCV) como paralelo— con un asistente de IA integrado por texto y voz.
 
-# 💹 LiveMonitor | Seguimiento Financiero en Tiempo Real``
+![Vista previa de LiveMonitor](https://github.com/user-attachments/assets/ddb57ba5-1119-4d3f-88d4-5fc77aaeaf7d)
 
-**LiveMonitor (LM)** es una plataforma web moderna diseñada para el seguimiento dinámico de indicadores económicos. El sistema permite visualizar de forma limpia y eficiente las tasas de cambio del **Dólar (USD)** y **Euro (EUR)** frente al **Bolívar (VES)**, comparando los valores oficiales del BCV y el mercado paralelo.
-
-**URL del Proyecto:** https://lm-beige-two.vercel.app/
-
-![Estado del Proyecto](https://img.shields.io/badge/Estado-En_Desarrollo-green?style=for-the-badge)
-![Versión](https://img.shields.io/badge/Versión-0.2-blue?style=for-the-badge)
-
----
-
-## 🚀 Características Principales
-
-*   **Monitoreo en Vivo:** Visualización instantánea de tasas cambiarias (USD/EUR) con actualización automática.
-*   **Interfaz High-Tech:** Diseño minimalista y moderno con una estética inspirada en interfaces de terminal y analítica de datos.
-*   **Indicadores de Tendencia:** Espacio preparado para mostrar la dirección de los cambios en el mercado.
-*   **Sección de Contacto Integrada:** Formulario estilizado para captación de leads o consultas técnicas. (Envía datos vía WhatsApp al número del proyecto).
-*   **Totalmente Responsivo:** Optimizado para una experiencia fluida tanto en dispositivos móviles como en escritorio.
-*   **Chatbot IA:** Asistente integrado (Groq) con chat y soporte de voz. Responde consultas de tasas, puede transcribir audio de entrada y generar respuestas por texto.
+[![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)](https://developer.mozilla.org/docs/Web/HTML)
+[![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3?style=flat-square&logo=bootstrap&logoColor=white)](https://getbootstrap.com/)
+[![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?style=flat-square&logo=javascript&logoColor=black)](https://developer.mozilla.org/docs/Web/JavaScript)
+[![Groq](https://img.shields.io/badge/Groq-AI%20%2F%20Whisper-111827?style=flat-square)](https://groq.com/)
+[![Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?style=flat-square&logo=vercel&logoColor=white)](https://lm-beige-two.vercel.app/)
+[![Versión](https://img.shields.io/badge/Versi%C3%B3n-0.2-blue?style=flat-square)](https://lm-beige-two.vercel.app/)
 
 ---
 
-## 🛠️ Tecnologías Utilizadas
+## ¿Qué hace?
 
-En el frontend se emplearon:
+LiveMonitor combina un frontend estático ligero con funciones serverless en Vercel para ofrecer datos actualizados y asistencia conversacional:
 
-*   **HTML5 & CSS3**
-*   **Bootstrap 5**
-*   **JavaScript (Vanilla)**
-*   **AOS (Animate On Scroll)**
-*   **Geist Mono & Geist (fuentes)**
-*   **Bootstrap Icons**
-*   **Groq IA**
-*   **DolarAPI**
+- **Monitoreo en vivo**: Consulta en paralelo las tasas de USD y EUR (oficial y paralelo) desde `ve.dolarapi.com` y las almacena en `localStorage` (`dolar_data_cache`) durante 10 minutos para optimizar peticiones.
+- **Indicadores de tendencia**: Muestra la variación porcentual y la dirección de cambio (`trend-up`, `trend-down`, `trend-neutral`) junto a cada tasa.
+- **Chatbot IA con soporte de voz**: Asistente interactivo (`LiveMonitorChatbot`) conectado a Groq (`/api/chat` con `llama-3.1-8b-instant`) que inyecta el contexto actual de las tasas, guarda los últimos 10 mensajes en `localStorage` (`chatbot_history`) y transcribe notas de voz mediante `/api/transcribe`.
+- **Contacto directo vía WhatsApp**: Formulario (`contactForm`) que construye y abre un enlace `wa.me` con los datos del mensaje prellenados.
+- **Interfaz responsiva y animada**: Diseño con Bootstrap 5, tipografías Geist/Geist Mono, iconos de Bootstrap Icons, animaciones AOS y canvas decorativo.
 
----
+## Requisitos y stack
 
-## 📁 Estructura del Proyecto
+| Capa | Herramienta | Uso práctico |
+| :--- | :--- | :--- |
+| Frontend | HTML5, CSS3, JavaScript (Vanilla) | Interfaz, consumo de APIs, caché en `localStorage` y grabación de audio |
+| UI y estilos | Bootstrap 5, Bootstrap Icons, AOS, Geist / Geist Mono | Layout responsivo, iconografía, tipografía y animaciones al desplazarse |
+| Datos de tasas | DolarAPI (`ve.dolarapi.com`) | Obtención de tasas oficiales y paralelas de USD y EUR en bolívares |
+| Backend / Serverless | Vercel Functions (`api/chat.js`, `api/transcribe.js`) | Proxy seguro hacia Groq usando `process.env.GROQ_API_KEY` |
+| Inteligencia Artificial | Groq API (`llama-3.1-8b-instant` + Audio Transcriptions) | Respuestas del chatbot con contexto de tasas y transcripción de voz (Edge Runtime) |
+| Contacto | WhatsApp (`wa.me`) | Redirección con mensaje prellenado desde el formulario de contacto |
+
+## Instalación local
+
+```bash
+git clone https://github.com/CristianXDev/LM.git
+cd LM
+```
+
+Las funciones serverless en `api/` requieren una clave de API de Groq configurada como variable de entorno:
+
+```env
+GROQ_API_KEY=tu_clave_de_groq
+```
+
+Si deseas probar únicamente el frontend estático (tasas y formulario de WhatsApp), puedes servir la carpeta con cualquier servidor local, por ejemplo:
+
+```bash
+npx serve .
+```
+
+Para ejecutar también los endpoints del chatbot (`/api/chat` y `/api/transcribe`) en local, utiliza Vercel CLI:
+
+```bash
+npx vercel dev
+```
+
+> El proyecto se encuentra desplegado en producción en [lm-beige-two.vercel.app](https://lm-beige-two.vercel.app/).
+
+## Rutas y endpoints principales
+
+| Ruta | Método | Descripción |
+| :--- | :--- | :--- |
+| `/` | `GET` | Interfaz principal (`index.html`) con tasas en vivo, chatbot y formulario de contacto |
+| `/api/chat` | `POST` | Envía el historial de mensajes a Groq (`llama-3.1-8b-instant`) y devuelve la respuesta (`reply`) |
+| `/api/transcribe` | `POST` | Endpoint en Edge Runtime que reenvía audio a Groq (`/openai/v1/audio/transcriptions`) y devuelve `{ text }` |
+
+## Estructura destacada
+
 ```text
 LM/
+├── api/
+│   ├── chat.js              # Función serverless para chat con Groq (llama-3.1-8b-instant)
+│   └── transcribe.js        # Función Edge para transcripción de audio con Groq
 ├── css/
 │   └── style.css            # Estilos personalizados y variables de diseño
-├── js/
-│   ├── main.js              # Navbar, animación del canvas y manejadores de UI
-│   ├── prices.js            # Obtención y renderizado de tasas
-│   ├── chatbot.js           # Chatbot IA (chat + voz, integración con Groq)
-│   ├── contact-whatsapp.js  # Formulario -> abre WhatsApp con mensaje prellenado
-│   └── (otros scripts)
 ├── img/
-└── index.html
+│   └── logo.svg             # Logotipo de LiveMonitor
+├── js/
+│   ├── chatbot.js           # Lógica del chatbot IA (historial, contexto de tasas y voz)
+│   ├── contact-whatsapp.js  # Envío del formulario de contacto vía WhatsApp
+│   ├── main.js              # Navbar, animación del canvas y manejadores de UI
+│   └── prices.js            # Fetch a DolarAPI, caché en localStorage y renderizado de tasas
+├── media/
+│   └── cat.webm             # Recurso multimedia del sitio
+└── index.html               # Página principal de la aplicación
 ```
----
 
-## 🗺️ Roadmap (Próximamente)
+## Autor
 
-- [ ] **Webhooks:** Integración con Telegram para alertas automáticas.
-- [ ] **Histórico de Valoración:** Gráficas interactivas para analizar la evolución de las tasas.
-- [ ] **Calculadora:** Conversor de moneda integrado basado en la tasa seleccionada.
-- [ ] **Mejoras del Chatbot IA:** Añadir síntesis de voz (Text-to-Speech) para respuestas habladas y refinar los prompts/contexto para mayor precisión.
-
----
-
-## 👤 Autor
-
-Desarrollado con ❤️ por **CristianXDev**.
-
-*   **LinkedIn:** [cristianxdev](https://www.linkedin.com/in/cristianxdev)
-
----
-
-> **Nota:** Este proyecto se encuentra en su versión V0.2. Las funcionalidades de analítica histórica y notificaciones están en planificación; el chatbot IA y la integración de contacto vía WhatsApp ya se han añadido en el frontend.
+Desarrollado por **CristianXDev** — [LinkedIn](https://www.linkedin.com/in/cristianxdev).
