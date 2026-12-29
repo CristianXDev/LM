@@ -132,6 +132,7 @@ body {
 }
 
 .navbar-inner {
+    width: 100%;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -276,9 +277,9 @@ body {
     position: fixed;
     inset: 0;
     z-index: 2000;
-    background: var(--overlay-backdrop);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     display: flex;
     flex-direction: column;
     padding: 1.1rem 1.25rem 2rem;

@@ -20,8 +20,6 @@
   const elForeignInput = document.getElementById("calcForeignInput");
   const elBsInput = document.getElementById("calcBsInput");
   const elResetBtn = document.getElementById("calcResetBtn");
-  const elForeignBackspace = document.getElementById("calcForeignBackspace");
-  const elBsBackspace = document.getElementById("calcBsBackspace");
   const elForeignCopy = document.getElementById("calcForeignCopy");
   const elBsCopy = document.getElementById("calcBsCopy");
   const elStatusBar = document.getElementById("calcStatusBar");
@@ -272,12 +270,6 @@
     });
 
     elResetBtn?.addEventListener("click", resetCalculator);
-    elForeignBackspace?.addEventListener("click", () =>
-      handleBackspace(elForeignInput, "foreign")
-    );
-    elBsBackspace?.addEventListener("click", () =>
-      handleBackspace(elBsInput, "bs")
-    );
 
     elForeignCopy?.addEventListener("click", () =>
       handleCopy(
