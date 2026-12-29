@@ -21,33 +21,32 @@
 </head>
 <body class="calc-page">
 
-    <nav class="navbar navbar-expand-lg fixed-top scrolled" id="navbar">
+    <!-- Navbar -->
+    <nav class="navbar scrolled" id="navbar">
         <div class="container">
-            <a class="navbar-brand" href="index.html">LM</a>
-
-            <div class="d-flex align-items-center gap-2 d-lg-none">
-                <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="Cambiar tema">
-                    <i class="bx bx-moon"></i>
-                    <span data-theme-label>Oscuro</span>
-                </button>
-                <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Abrir menú">
-                    <i class="bx bx-menu toggler-icon"></i>
-                </button>
-            </div>
-
-            <div class="collapse navbar-collapse justify-content-between" id="navbarNav">
-                <ul class="navbar-nav gap-lg-4 mx-auto text-center">
-                    <li class="nav-item"><a class="nav-link" href="index.html#header"><i class="bx bx-home-alt d-lg-none me-2"></i>Inicio</a></li>
-                    <li class="nav-item"><a class="nav-link active" href="calculadora.html"><i class="bx bx-calculator d-lg-none me-2"></i>Calculadora</a></li>
-                    <li class="nav-item"><a class="nav-link" href="index.html#servicios"><i class="bx bx-grid-alt d-lg-none me-2"></i>Servicios</a></li>
-                    <li class="nav-item"><a class="nav-link" href="index.html#contacto"><i class="bx bx-envelope d-lg-none me-2"></i>Contacto</a></li>
-                </ul>
-                <div class="d-flex align-items-center justify-content-center justify-content-lg-end gap-2 mt-3 mt-lg-0">
-                    <button type="button" class="theme-toggle-btn d-none d-lg-inline-flex" data-theme-toggle aria-label="Cambiar tema">
-                        <i class="bx bx-moon"></i>
-                        <span data-theme-label>Oscuro</span>
+            <div class="navbar-inner">
+                <div class="navbar-left">
+                    <button type="button" class="nav-menu-btn d-lg-none" id="navMenuToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="navOverlay">
+                        <i class="bx bx-menu-alt-left"></i>
                     </button>
-                    <a href="https://github.com/CristianXDev/LM" target="_blank" rel="noopener noreferrer" class="btn-github-tech">
+                    <a class="navbar-brand" href="index.html">LM</a>
+                </div>
+
+                <ul class="desktop-nav-links d-none d-lg-flex">
+                    <li><a class="nav-link" href="index.html#header">Inicio</a></li>
+                    <li><a class="nav-link active" href="calculadora.html">Calculadora</a></li>
+                    <li><a class="nav-link" href="index.html#servicios">Servicios</a></li>
+                    <li><a class="nav-link" href="index.html#app-movil">App</a></li>
+                    <li><a class="nav-link" href="index.html#contacto">Contacto</a></li>
+                </ul>
+
+                <div class="navbar-right">
+                    <button type="button" class="theme-switch" data-theme-toggle aria-label="Cambiar tema" aria-pressed="false">
+                        <span class="theme-switch-thumb">
+                            <i class="bx bx-moon"></i>
+                        </span>
+                    </button>
+                    <a href="https://github.com/CristianXDev/LM" target="_blank" rel="noopener noreferrer" class="btn-github-tech d-none d-lg-inline-flex">
                         <i class="bx bxl-github"></i>
                         <span class="mono">REPOSITORIO</span>
                     </a>
@@ -55,6 +54,82 @@
             </div>
         </div>
     </nav>
+
+    <!-- Full-screen Mobile Navigation Overlay -->
+    <div class="nav-overlay" id="navOverlay" aria-hidden="true">
+        <div class="nav-overlay-top">
+            <button type="button" class="nav-menu-btn" id="navMenuClose" aria-label="Cerrar menú">
+                <i class="bx bx-x"></i>
+            </button>
+            <button type="button" class="theme-switch" data-theme-toggle aria-label="Cambiar tema" aria-pressed="false">
+                <span class="theme-switch-thumb">
+                    <i class="bx bx-moon"></i>
+                </span>
+            </button>
+        </div>
+
+        <div class="nav-overlay-card">
+            <div class="nav-overlay-header">
+                <span class="nav-overlay-label">NAVEGACIÓN</span>
+                <button type="button" class="nav-esc-badge" id="navEscBtn">ESC</button>
+            </div>
+
+            <ul class="nav-overlay-list">
+                <li>
+                    <a href="index.html#header" class="nav-overlay-link">
+                        <span class="nav-overlay-link-left">
+                            <i class="bx bx-home-alt"></i>
+                            <span>Inicio</span>
+                        </span>
+                        <span class="nav-overlay-index">01</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="calculadora.html" class="nav-overlay-link active">
+                        <span class="nav-overlay-link-left">
+                            <i class="bx bx-calculator"></i>
+                            <span>Calculadora</span>
+                        </span>
+                        <span class="nav-overlay-index">02</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="index.html#servicios" class="nav-overlay-link">
+                        <span class="nav-overlay-link-left">
+                            <i class="bx bx-grid-alt"></i>
+                            <span>Servicios</span>
+                        </span>
+                        <span class="nav-overlay-index">03</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="index.html#app-movil" class="nav-overlay-link">
+                        <span class="nav-overlay-link-left">
+                            <i class="bx bx-mobile-alt"></i>
+                            <span>App</span>
+                        </span>
+                        <span class="nav-overlay-index">04</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="index.html#contacto" class="nav-overlay-link">
+                        <span class="nav-overlay-link-left">
+                            <i class="bx bx-envelope"></i>
+                            <span>Contacto</span>
+                        </span>
+                        <span class="nav-overlay-index">05</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="nav-overlay-footer">
+                <a href="https://github.com/CristianXDev/LM" target="_blank" rel="noopener noreferrer" class="btn-github-tech">
+                    <i class="bx bxl-github"></i>
+                    <span class="mono">REPOSITORIO</span>
+                </a>
+            </div>
+        </div>
+    </div>
 
     <main class="calc-main">
         <div class="container">
@@ -153,26 +228,6 @@
         </div>
     </main>
 
-    <!-- Bottom mobile navigation -->
-    <nav class="mobile-bottom-nav d-md-none" aria-label="Navegación móvil">
-        <a href="index.html" class="mobile-nav-item">
-            <i class="bx bx-home-alt"></i>
-            <span>INICIO</span>
-        </a>
-        <a href="calculadora.html" class="mobile-nav-item active">
-            <i class="bx bx-calculator"></i>
-            <span>CALC</span>
-        </a>
-        <a href="index.html#servicios" class="mobile-nav-item">
-            <i class="bx bx-grid-alt"></i>
-            <span>SERVICIOS</span>
-        </a>
-        <a href="index.html#contacto" class="mobile-nav-item">
-            <i class="bx bx-envelope"></i>
-            <span>CONTACTO</span>
-        </a>
-    </nav>
-
     <!-- Chatbot Widget -->
     <div class="chatbot-container">
         <button class="chatbot-toggle" id="chatbotToggle" aria-label="Abrir asistente">
@@ -231,23 +286,9 @@
         <span class="mono small footer-text">LiveMonitor &mdash; Desarrollado por <a class="brand-nitro" href="https://github.com/CristianXDev/" target="_blank" rel="noopener noreferrer">nitro</a> &middot; 2026</span>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="js/theme.js"></script>
+    <script src="js/main.js"></script>
     <script src="js/calculator.js"></script>
     <script src="js/chatbot.js"></script>
-    <script>
-        const nav = document.getElementById("navbar");
-        const navCollapse = document.getElementById("navbarNav");
-        if (navCollapse) {
-            navCollapse.addEventListener("show.bs.collapse", () => {
-                const icon = nav.querySelector(".toggler-icon");
-                if (icon) icon.className = "bx bx-x toggler-icon";
-            });
-            navCollapse.addEventListener("hide.bs.collapse", () => {
-                const icon = nav.querySelector(".toggler-icon");
-                if (icon) icon.className = "bx bx-menu toggler-icon";
-            });
-        }
-    </script>
 </body>
 </html>

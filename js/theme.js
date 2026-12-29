@@ -28,20 +28,22 @@
   function updateToggleButtons(theme) {
     const isDark = theme === "dark";
     document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
-      const icon = btn.querySelector("i");
-      const label = btn.querySelector("[data-theme-label]");
-
-      if (icon) {
-        icon.className = isDark ? "bx bx-sun" : "bx bx-moon";
-      }
-      if (label) {
-        label.textContent = isDark ? "Claro" : "Oscuro";
-      }
+      btn.setAttribute("aria-pressed", String(isDark));
       btn.setAttribute(
         "aria-label",
         isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"
       );
       btn.setAttribute("title", isDark ? "Modo claro" : "Modo oscuro");
+      btn.classList.toggle("is-dark", isDark);
+
+      const icon = btn.querySelector("i");
+      const label = btn.querySelector("[data-theme-label]");
+      if (icon && !btn.classList.contains("theme-switch")) {
+        icon.className = isDark ? "bx bx-sun" : "bx bx-moon";
+      }
+      if (label) {
+        label.textContent = isDark ? "Claro" : "Oscuro";
+      }
     });
   }
 
@@ -55,7 +57,6 @@
     applyTheme(next, true);
   }
 
-  // Expose helper
   window.LMTheme = {
     get: () => document.documentElement.getAttribute("data-theme") || "light",
     set: (theme) => {
@@ -65,7 +66,6 @@
     toggle: toggleTheme,
   };
 
-  // Initial sync without animation
   applyTheme(getPreferredTheme(), false);
 
   document.addEventListener("DOMContentLoaded", () => {
