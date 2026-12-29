@@ -2,7 +2,7 @@
 
 Aplicación web de seguimiento financiero en tiempo real para consultar las tasas de cambio del **Dólar (USD)** y **Euro (EUR)** frente al **Bolívar (VES)** —tanto oficial (BCV) como paralelo— con calculadora de conversión, modo claro/oscuro y un asistente de IA integrado por texto y voz.
 
-![Vista previa de LiveMonitor](https://github.com/user-attachments/assets/ddb57ba5-1119-4d3f-88d4-5fc77aaeaf7d)
+<img width="1364" height="767" alt="Screenshot_2" src="https://github.com/user-attachments/assets/57acbb3d-4101-4992-86cd-79e80d919225" />
 
 [![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)](https://developer.mozilla.org/docs/Web/HTML)
 [![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3?style=flat-square&logo=bootstrap&logoColor=white)](https://getbootstrap.com/)
