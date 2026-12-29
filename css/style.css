@@ -295,6 +295,13 @@ body {
     pointer-events: auto;
 }
 
+body.nav-open #navMenuToggle,
+body.nav-open #navbar .theme-switch {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
 .nav-overlay-top {
     display: flex;
     align-items: center;
