@@ -168,11 +168,15 @@ body {
     cursor: pointer;
     padding: 0;
     transition: var(--transition);
+    -webkit-tap-highlight-color: transparent;
 }
 
-.nav-menu-btn:hover {
-    border-color: var(--accents-2);
-    background: var(--accents-1);
+.nav-menu-btn:hover,
+.nav-menu-btn:focus,
+.nav-menu-btn:active {
+    border-color: transparent;
+    background: transparent;
+    outline: none;
 }
 
 .desktop-nav-links {
@@ -282,7 +286,7 @@ body {
     -webkit-backdrop-filter: none;
     display: flex;
     flex-direction: column;
-    padding: 1.1rem 1.25rem 2rem;
+    padding: 84px 1.25rem 2rem;
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -292,23 +296,11 @@ body {
 .nav-overlay.open {
     opacity: 1;
     visibility: visible;
-    pointer-events: auto;
-}
-
-body.nav-open #navMenuToggle,
-body.nav-open #navbar .theme-switch {
-    opacity: 0;
-    visibility: hidden;
     pointer-events: none;
 }
 
 .nav-overlay-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    max-width: 520px;
-    width: 100%;
-    margin: 0 auto 1.5rem;
+    display: none;
 }
 
 .nav-overlay-card {
@@ -320,6 +312,7 @@ body.nav-open #navbar .theme-switch {
     border-radius: 20px;
     padding: 1.25rem;
     box-shadow: var(--shadow-soft);
+    pointer-events: auto;
     transform: translateY(-10px);
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -791,9 +784,9 @@ section {
     height: 46px;
     border-radius: 0;
     font-size: 1.4rem;
-    color: var(--fg);
-    background-color: var(--accents-1);
-    border: 1px solid var(--accents-2);
+    color: #ffffff;
+    background-color: #111111;
+    border: 1px solid #111111;
     text-decoration: none;
     transition: var(--transition);
 }

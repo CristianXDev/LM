@@ -19,8 +19,13 @@ function openMenu() {
   menuOverlay.classList.add("open");
   menuOverlay.setAttribute("aria-hidden", "false");
   document.body.classList.add("nav-open");
-  document.body.style.overflow = "hidden";
   menuToggle?.setAttribute("aria-expanded", "true");
+  menuToggle?.setAttribute("aria-label", "Cerrar menú");
+  const icon = menuToggle?.querySelector("i");
+  if (icon) {
+    icon.classList.remove("bx-menu-alt-left");
+    icon.classList.add("bx-x");
+  }
 }
 
 function closeMenu() {
@@ -28,8 +33,13 @@ function closeMenu() {
   menuOverlay.classList.remove("open");
   menuOverlay.setAttribute("aria-hidden", "true");
   document.body.classList.remove("nav-open");
-  document.body.style.overflow = "";
   menuToggle?.setAttribute("aria-expanded", "false");
+  menuToggle?.setAttribute("aria-label", "Abrir menú");
+  const icon = menuToggle?.querySelector("i");
+  if (icon) {
+    icon.classList.remove("bx-x");
+    icon.classList.add("bx-menu-alt-left");
+  }
 }
 
 window.addEventListener("scroll", updateNavbarState, { passive: true });
