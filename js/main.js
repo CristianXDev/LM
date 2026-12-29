@@ -145,52 +145,52 @@ if (canvas) {
     ctx.fillStyle = dark ? "#0d0d10" : "#ffffff";
     ctx.fillRect(0, 0, width, height);
 
-    // Ribbon 1 — soft sweeping diagonal band
-    const grad1 = ctx.createLinearGradient(0, height * 0.15, width, height * 0.85);
+    // Ribbon 1 — soft sweeping diagonal band (more visible yet airy)
+    const grad1 = ctx.createLinearGradient(0, height * 0.08, width, height * 0.88);
     if (dark) {
-      grad1.addColorStop(0, "rgba(255, 255, 255, 0.03)");
-      grad1.addColorStop(0.5, "rgba(130, 130, 150, 0.11)");
-      grad1.addColorStop(1, "rgba(255, 255, 255, 0.02)");
+      grad1.addColorStop(0, "rgba(255, 255, 255, 0.06)");
+      grad1.addColorStop(0.48, "rgba(155, 158, 182, 0.22)");
+      grad1.addColorStop(1, "rgba(255, 255, 255, 0.04)");
     } else {
-      grad1.addColorStop(0, "rgba(20, 20, 28, 0.02)");
-      grad1.addColorStop(0.45, "rgba(165, 168, 182, 0.24)");
-      grad1.addColorStop(1, "rgba(235, 236, 242, 0.06)");
+      grad1.addColorStop(0, "rgba(20, 20, 28, 0.04)");
+      grad1.addColorStop(0.46, "rgba(128, 132, 152, 0.34)");
+      grad1.addColorStop(1, "rgba(215, 218, 230, 0.1)");
     }
     drawWaveRibbon({
-      baseY: height * 0.3,
-      thickness: height * 0.24,
-      amp1: height * 0.09,
-      amp2: height * 0.04,
+      baseY: height * 0.26,
+      thickness: height * 0.29,
+      amp1: height * 0.1,
+      amp2: height * 0.045,
       freq1: 1.35,
       freq2: 2.2,
       speed: 0.85,
       phase: 0.5,
       fillStyle: grad1,
-      blurPx: 42,
+      blurPx: 38,
     });
 
-    // Ribbon 2 — delicate accent wave crest
-    const grad2 = ctx.createLinearGradient(width * 0.1, height * 0.2, width * 0.9, height * 0.78);
+    // Ribbon 2 — crisp flowing accent wave crest
+    const grad2 = ctx.createLinearGradient(width * 0.08, height * 0.18, width * 0.92, height * 0.8);
     if (dark) {
-      grad2.addColorStop(0, "rgba(95, 95, 118, 0.04)");
-      grad2.addColorStop(0.52, "rgba(180, 182, 200, 0.13)");
-      grad2.addColorStop(1, "rgba(40, 40, 52, 0.03)");
+      grad2.addColorStop(0, "rgba(110, 112, 140, 0.08)");
+      grad2.addColorStop(0.5, "rgba(200, 202, 222, 0.24)");
+      grad2.addColorStop(1, "rgba(50, 50, 68, 0.06)");
     } else {
-      grad2.addColorStop(0, "rgba(120, 124, 140, 0.04)");
-      grad2.addColorStop(0.5, "rgba(110, 114, 130, 0.16)");
-      grad2.addColorStop(1, "rgba(210, 212, 222, 0.04)");
+      grad2.addColorStop(0, "rgba(95, 100, 118, 0.07)");
+      grad2.addColorStop(0.5, "rgba(78, 82, 100, 0.24)");
+      grad2.addColorStop(1, "rgba(185, 188, 204, 0.08)");
     }
     drawWaveRibbon({
-      baseY: height * 0.44,
-      thickness: height * 0.16,
-      amp1: height * 0.08,
-      amp2: height * 0.045,
+      baseY: height * 0.42,
+      thickness: height * 0.2,
+      amp1: height * 0.085,
+      amp2: height * 0.048,
       freq1: 1.65,
       freq2: 2.6,
       speed: 1.1,
       phase: 2.2,
       fillStyle: grad2,
-      blurPx: 36,
+      blurPx: 32,
     });
 
     // Soft bottom fade into next section
