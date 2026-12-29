@@ -38,7 +38,7 @@
 
       const icon = btn.querySelector("i");
       const label = btn.querySelector("[data-theme-label]");
-      if (icon && !btn.classList.contains("theme-switch")) {
+      if (icon) {
         icon.className = isDark ? "bx bx-sun" : "bx bx-moon";
       }
       if (label) {
