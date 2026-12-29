@@ -1521,6 +1521,10 @@ footer {
         border-bottom: 0;
     }
 
+    #servicios .row > div:last-child .service-card {
+        border-bottom: 1px solid var(--accents-2);
+    }
+
     .app-promo-card {
         padding: 2.5rem 1.75rem;
     }
