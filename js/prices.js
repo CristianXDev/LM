@@ -1,25 +1,30 @@
 const CACHE_KEY = "dolar_data_cache";
 const CACHE_TIME = 10 * 60 * 1000; // 10 minutos en milisegundos
 
+function formatVE(value, decimals = 2) {
+  if (typeof value !== "number" || !Number.isFinite(value)) return "0,00";
+  return new Intl.NumberFormat("es-VE", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(value);
+}
+
 // Fetch exchange rate data and cache
 async function fetchData() {
-  // 1. Intentar obtener datos del caché
   const cached = localStorage.getItem(CACHE_KEY);
   const now = Date.now();
 
   if (cached) {
-    const parsedCache = JSON.parse(cached);
-
-    // Si el caché tiene menos de 10 minutos, usarlo
-    if (now - parsedCache.timestamp < CACHE_TIME) {
-      console.log("Usando datos de caché");
-      renderUI(parsedCache.data);
-      return;
+    try {
+      const parsedCache = JSON.parse(cached);
+      if (now - parsedCache.timestamp < CACHE_TIME && parsedCache.data) {
+        renderUI(parsedCache.data);
+        return;
+      }
+    } catch {
+      localStorage.removeItem(CACHE_KEY);
     }
   }
-
-  // 2. Si no hay caché o expiró, hacer las peticiones
-  console.log("Solicitando nuevos datos a la API...");
 
   try {
     const urls = [
@@ -30,18 +35,17 @@ async function fetchData() {
     ];
 
     const [uOfi, uPara, eOfi, ePara] = await Promise.all(
-      urls.map((url) => fetch(url).then((res) => res.json())),
+      urls.map((url) => fetch(url).then((res) => res.json()))
     );
 
     const allData = { uOfi, uPara, eOfi, ePara };
 
-    // 3. Guardar en localStorage con el timestamp actual
     localStorage.setItem(
       CACHE_KEY,
       JSON.stringify({
         timestamp: now,
         data: allData,
-      }),
+      })
     );
 
     renderUI(allData);
@@ -52,11 +56,8 @@ async function fetchData() {
 
 // Render UI with rates
 function renderUI(data) {
-  //Formatear y mostrar USD
   updateElement("usd-oficial", data.uOfi);
   updateElement("usd-paralelo", data.uPara);
-
-  //Formatear y mostrar EUR
   updateElement("eur-oficial", data.eOfi);
   updateElement("eur-paralelo", data.ePara);
 }
@@ -66,23 +67,19 @@ function updateElement(id, info) {
   const valEl = document.getElementById(id);
   const trendContainer = document.getElementById(`trend-${id}`);
 
-  if (valEl && info) {
-    valEl.textContent = `${info.promedio.toFixed(2)} Bs`;
+  if (valEl && info && typeof info.promedio === "number") {
+    valEl.textContent = `${formatVE(info.promedio)} Bs`;
 
     if (trendContainer) {
       const textSpan = trendContainer.querySelector(".mono");
-      trendContainer.classList.remove(
-        "trend-up",
-        "trend-down",
-        "trend-neutral",
-      );
+      trendContainer.classList.remove("trend-up", "trend-down", "trend-neutral");
 
       if (info.cambio > 0) {
         trendContainer.classList.add("trend-up");
-        textSpan.textContent = `▲ ${info.porcentaje}%`;
+        textSpan.innerHTML = `<i class='bx bx-trending-up'></i> ${Math.abs(info.porcentaje)}%`;
       } else if (info.cambio < 0) {
         trendContainer.classList.add("trend-down");
-        textSpan.textContent = `▼ ${Math.abs(info.porcentaje)}%`;
+        textSpan.innerHTML = `<i class='bx bx-trending-down'></i> ${Math.abs(info.porcentaje)}%`;
       } else {
         trendContainer.classList.add("trend-neutral");
         textSpan.textContent = "Estable";
@@ -91,5 +88,4 @@ function updateElement(id, info) {
   }
 }
 
-// Start fetch on DOM ready
 document.addEventListener("DOMContentLoaded", fetchData);

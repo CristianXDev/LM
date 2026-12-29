@@ -4,101 +4,124 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LiveMonitor | Tasas en Tiempo Real y Analítica de Datos</title>
+    <script>
+        (function () {
+            var saved = localStorage.getItem("lm_theme_preference");
+            var theme = saved === "dark" || saved === "light"
+                ? saved
+                : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&family=Geist:wght@100..900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
     <link href="img/logo.svg" rel="icon">
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <link rel="stylesheet" type="text/css" href="css/style.css">
-    </head>
-<body>
+</head>
+<body class="home-page">
 
     <nav class="navbar navbar-expand-lg fixed-top" id="navbar">
         <div class="container">
-            <div class="d-flex flex-grow-1 flex-lg-grow-0" style="min-width: 160px;">
-                <a class="navbar-brand text-dark" href="#">LM</a>
+            <a class="navbar-brand" href="#header">LM</a>
+
+            <div class="d-flex align-items-center gap-2 d-lg-none">
+                <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="Cambiar tema">
+                    <i class="bx bx-moon"></i>
+                    <span data-theme-label>Oscuro</span>
+                </button>
+                <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Abrir menú">
+                    <i class="bx bx-menu toggler-icon"></i>
+                </button>
             </div>
-            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+
             <div class="collapse navbar-collapse justify-content-between" id="navbarNav">
                 <ul class="navbar-nav gap-lg-4 mx-auto text-center">
-                    <li class="nav-item"><a class="nav-link" href="#header">Inicio</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#servicios">Servicios</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#app-movil">App</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#contacto">Contacto</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="#header"><i class="bx bx-home-alt d-lg-none me-2"></i>Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link" href="calculadora.html"><i class="bx bx-calculator d-lg-none me-2"></i>Calculadora</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#servicios"><i class="bx bx-grid-alt d-lg-none me-2"></i>Servicios</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#app-movil"><i class="bx bx-mobile-alt d-lg-none me-2"></i>App</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#contacto"><i class="bx bx-envelope d-lg-none me-2"></i>Contacto</a></li>
                 </ul>
-                <div class="d-flex justify-content-center justify-content-lg-end mt-3 mt-lg-0" style="min-width: 160px;">
-                    <a href="https://github.com/CristianXDev/LM" target="_blank" class="btn-github-tech">
-                          <i class="bi bi-github"></i>
+                <div class="d-flex align-items-center justify-content-center justify-content-lg-end gap-2 mt-3 mt-lg-0">
+                    <button type="button" class="theme-toggle-btn d-none d-lg-inline-flex" data-theme-toggle aria-label="Cambiar tema">
+                        <i class="bx bx-moon"></i>
+                        <span data-theme-label>Oscuro</span>
+                    </button>
+                    <a href="https://github.com/CristianXDev/LM" target="_blank" rel="noopener noreferrer" class="btn-github-tech">
+                        <i class="bx bxl-github"></i>
                         <span class="mono">REPOSITORIO</span>
                     </a>
                 </div>
             </div>
         </div>
     </nav>
+
     <header id="header">
         <canvas id="hero-canvas"></canvas>
         <div class="container header-container">
             <div class="row align-items-center">
                 <div class="col-lg-6" data-aos="fade-right">
                     <div class="d-flex align-items-center justify-content-center justify-content-lg-start mb-3">
-                            <span class="mono text-secondary mb-0">— MONITOR DE DATOS EN VIVO V0.2</span>
-
-                            <div class="hero-cat-wrapper ms-3">
-                                <video autoplay loop muted playsinline class="hero-cat-video">
-                                    <source src="media/cat.webm" type="video/webm">
-                                </video>
-                            </div>
+                        <span class="mono hero-eyebrow mb-0">— MONITOR DE DATOS EN VIVO V0.2</span>
+                        <div class="hero-cat-wrapper ms-2">
+                            <video autoplay loop muted playsinline class="hero-cat-video">
+                                <source src="media/cat.webm" type="video/webm">
+                            </video>
                         </div>
-                    <h1 class="brand-huge">Tracking<br>Financiero.</h1>
-                    <p class="text-secondary mt-4 lead w-75">Visualización del precio del dolar y euro en el mercados.</p>
+                    </div>
+                    <h1 class="brand-huge">Tracking<br><em>Financiero.</em></h1>
+                    <p class="hero-subtitle mt-3">Visualización del precio del dólar y euro en el mercado actual venezolano.</p>
+
+                    <div class="hero-cta-group">
+                        <a href="calculadora.html" class="btn-hero-primary">
+                            <i class="bx bx-calculator"></i>
+                            <span>Abrir calculadora</span>
+                        </a>
+                        <a href="#servicios" class="btn-hero-secondary">
+                            <span>Ver servicios</span>
+                            <i class="bx bx-right-arrow-alt"></i>
+                        </a>
+                    </div>
                 </div>
 
-                <div class="col-lg-6" data-aos="fade-left" data-aos-delay="200">
-                    <div class="row g-3">
-
-                        <div class="col-6">
-                            <div class="price-grid">
-                                <div class="price-badge">
-                                    <span class="price-label">USD / VES Oficial</span>
-                                    <span class="price-value" id="usd-oficial">Cargando...</span>
-                                    <div class="price-trend" id="trend-usd-oficial">
-                                        <span class="mono">--</span>
-                                    </div>
-                                </div>
-                                <div class="price-badge">
-                                    <span class="price-label">USD / VES Paralelo</span>
-                                    <span class="price-value" id="usd-paralelo">Cargando...</span>
-                                    <div class="price-trend" id="trend-usd-paralelo">
-                                        <span class="mono">--</span>
-                                    </div>
-                                </div>
+                <div class="col-lg-6" data-aos="fade-left" data-aos-delay="150">
+                    <div class="price-grid-wrapper">
+                        <div class="price-badge">
+                            <span class="price-label">USD / VES Oficial</span>
+                            <span class="price-value" id="usd-oficial">Cargando...</span>
+                            <div class="price-trend" id="trend-usd-oficial">
+                                <span class="mono">--</span>
                             </div>
                         </div>
-                        <div class="col-6">
-                            <div class="price-grid">
-                                <div class="price-badge">
-                                    <span class="price-label">EUR / VES Oficial</span>
-                                    <span class="price-value" id="eur-oficial">Cargando...</span>
-                                    <div class="price-trend" id="trend-eur-oficial">
-                                        <span class="mono">--</span>
-                                    </div>
-                                </div>
-                                <div class="price-badge">
-                                    <span class="price-label">EUR / VES Paralelo</span>
-                                    <span class="price-value" id="eur-paralelo">Cargando...</span>
-                                    <div class="price-trend" id="trend-eur-paralelo">
-                                        <span class="mono">--</span>
-                                    </div>
-                                </div>
+                        <div class="price-badge">
+                            <span class="price-label">EUR / VES Oficial</span>
+                            <span class="price-value" id="eur-oficial">Cargando...</span>
+                            <div class="price-trend" id="trend-eur-oficial">
+                                <span class="mono">--</span>
                             </div>
                         </div>
+                        <div class="price-badge">
+                            <span class="price-label">USD / VES Paralelo</span>
+                            <span class="price-value" id="usd-paralelo">Cargando...</span>
+                            <div class="price-trend" id="trend-usd-paralelo">
+                                <span class="mono">--</span>
+                            </div>
                         </div>
+                        <div class="price-badge">
+                            <span class="price-label">EUR / VES Paralelo</span>
+                            <span class="price-value" id="eur-paralelo">Cargando...</span>
+                            <div class="price-trend" id="trend-eur-paralelo">
+                                <span class="mono">--</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </header>
+
     <section id="servicios">
         <div class="container">
             <h2 class="section-title" data-aos="fade-up">Servicios.</h2>
@@ -111,23 +134,26 @@
                     </div>
                 </div>
                 <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
-                    <div class="service-card" style="border-left: none; border-right: none;">
+                    <div class="service-card">
                         <div class="mono mb-4 text-secondary">02/</div>
                         <h5>Chatbot IA</h5>
-                        <p class="text-secondary small">Bot integrado que te puede informar la tasa actual por mensaje o por voz (entrada y salida de audio). Abre el chatbot (icono en la esquina inferior) para preguntar por el precio o pedir lectura por voz.</p>
+                        <p class="text-secondary small">Asistente integrado que informa la tasa actual y realiza conversiones bidireccionales por mensaje o voz.</p>
                     </div>
                 </div>
                 <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
                     <div class="service-card">
                         <div class="mono mb-4 text-secondary">03/</div>
-                        <h5>Histórico de Valoración</h5>
-                        <span class="badge-upcoming">PRÓXIMAMENTE</span>
-                        <p class="text-secondary small">Análisis comparativo de datos históricos para proyectar tendencias y calcular promedios ponderados del mercado local.</p>
+                        <h5>Calculadora de Conversión</h5>
+                        <p class="text-secondary small">Convierte rápidamente entre bolívares, dólares y euros con formato numérico claro y tabla de equivalencias.</p>
+                        <a href="calculadora.html" class="mono small text-decoration-none d-inline-flex align-items-center gap-1 mt-2" style="color: inherit;">
+                            Abrir herramienta <i class="bx bx-right-arrow-alt"></i>
+                        </a>
                     </div>
                 </div>
             </div>
         </div>
     </section>
+
     <section id="app-movil" class="border-top pb-0 pt-5">
         <div class="container py-5">
             <div class="d-flex align-items-center mb-4" data-aos="fade-right">
@@ -142,24 +168,24 @@
                 <div class="row g-0 app-promo-grid">
                     <div class="col-md-6 app-promo-card border-end-md">
                         <div class="app-icon-wrapper">
-                            <i class="bi bi-google-play"></i>
+                            <i class="bx bxl-play-store"></i>
                         </div>
                         <h4 class="mt-4">Google Play</h4>
-                        <p class="text-secondary small w-75">Nuestra aplicación nativa para Android. Recibe notificaciones push en tiempo real cuando la tasa sufra variaciones importantes.</p>
+                        <p class="text-secondary small w-75">Aplicación nativa para Android con notificaciones en tiempo real cuando las tasas registren variaciones importantes.</p>
                         <button class="btn-store-tech mt-auto" disabled>
-                            <i class="bi bi-android2"></i>
+                            <i class="bx bxl-android"></i>
                             <span>Descargar APK</span>
                         </button>
                     </div>
 
                     <div class="col-md-6 app-promo-card">
                         <div class="app-icon-wrapper">
-                            <i class="bi bi-apple"></i>
+                            <i class="bx bxl-apple"></i>
                         </div>
                         <h4 class="mt-4">App Store</h4>
-                        <p class="text-secondary small w-75">Optimizado para el ecosistema Apple. Widgets para tu pantalla de inicio y compatibilidad completa con iOS.</p>
+                        <p class="text-secondary small w-75">Optimizada para el ecosistema Apple con widgets para pantalla de inicio y compatibilidad completa con iOS.</p>
                         <button class="btn-store-tech mt-auto" disabled>
-                            <i class="bi bi-apple"></i>
+                            <i class="bx bxl-apple"></i>
                             <span>Descargar iOS</span>
                         </button>
                     </div>
@@ -167,24 +193,24 @@
             </div>
         </div>
     </section>
+
     <section id="contacto" class="border-top overflow-hidden mt-5">
         <div class="container">
             <div class="row">
-
-                 <div class="col-lg-4 mb-5" data-aos="fade-right" data-aos-duration="1000">
+                <div class="col-lg-4 mb-5" data-aos="fade-right" data-aos-duration="1000">
                     <span class="mono text-secondary mb-3 d-block" data-aos="fade-in" data-aos-delay="400">// API_ENDPOINT: CONTACTO</span>
                     <h2 class="section-title">Hablemos.</h2>
-                    <p class="text-secondary w-75">Transforma tu idea en realidad con una web a medida. ¡Hablemos y diseñemos el presupuesto que mejor se adapte a tu proyecto!</p>
+                    <p class="text-secondary w-75">Transforma tu idea en realidad con una web a medida. Diseñemos la solución que mejor se adapte a tu proyecto.</p>
 
                     <div class="d-flex gap-3 mt-4" data-aos="fade-up" data-aos-delay="600">
-                        <a href="https://www.linkedin.com/in/cristianxdev" target="_blank" class="btn-social-tech">
-                            <i class="bi bi-linkedin"></i>
+                        <a href="https://www.linkedin.com/in/cristianxdev" target="_blank" rel="noopener noreferrer" class="btn-social-tech" aria-label="LinkedIn">
+                            <i class="bx bxl-linkedin"></i>
                         </a>
-                        <a href="https://github.com/CristianXDev" target="_blank" class="btn-social-tech">
-                            <i class="bi bi-github"></i>
+                        <a href="https://github.com/CristianXDev" target="_blank" rel="noopener noreferrer" class="btn-social-tech" aria-label="GitHub">
+                            <i class="bx bxl-github"></i>
                         </a>
                         <a href="https://wa.me/5804124327197" target="_blank" rel="noopener noreferrer" class="btn-social-tech" aria-label="WhatsApp">
-                            <i class="bi bi-whatsapp"></i>
+                            <i class="bx bxl-whatsapp"></i>
                         </a>
                     </div>
                 </div>
@@ -218,24 +244,61 @@
             </div>
         </div>
     </section>
+
+    <!-- Bottom mobile navigation -->
+    <nav class="mobile-bottom-nav d-md-none" aria-label="Navegación móvil">
+        <a href="#header" class="mobile-nav-item active">
+            <i class="bx bx-home-alt"></i>
+            <span>INICIO</span>
+        </a>
+        <a href="calculadora.html" class="mobile-nav-item">
+            <i class="bx bx-calculator"></i>
+            <span>CALC</span>
+        </a>
+        <a href="#servicios" class="mobile-nav-item">
+            <i class="bx bx-grid-alt"></i>
+            <span>SERVICIOS</span>
+        </a>
+        <a href="#contacto" class="mobile-nav-item">
+            <i class="bx bx-envelope"></i>
+            <span>CONTACTO</span>
+        </a>
+    </nav>
+
+    <!-- Chatbot Widget -->
     <div class="chatbot-container">
-        <button class="chatbot-toggle" id="chatbotToggle">
-            <i class="bi bi-rocket-takeoff"></i>
+        <button class="chatbot-toggle" id="chatbotToggle" aria-label="Abrir asistente">
+            <i class="bx bx-bot"></i>
         </button>
 
         <div class="chatbot-box" id="chatbotBox">
             <div class="chatbot-header">
-                <div>
-                    <h5 class="mb-0"><i class="bi bi-rocket-takeoff me-1"></i>LM - Assitant</h5>
-                    <span class="chatbot-status"><span class="chatbot-status-online">●</span> En línea</span>
+                <div class="chatbot-header-info">
+                    <div class="chatbot-avatar">
+                        <i class="bx bx-bot"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-0">LM Assistant</h5>
+                        <span class="chatbot-status">Asistente de tasas</span>
+                    </div>
                 </div>
-                <button class="chatbot-close" id="chatbotClose">
-                    <i class="bi bi-x"></i>
-                </button>
+                <div class="chatbot-header-actions">
+                    <button class="chatbot-icon-action" id="chatbotClear" title="Reiniciar chat" aria-label="Reiniciar conversación">
+                        <i class="bx bx-trash"></i>
+                    </button>
+                    <button class="chatbot-icon-action" id="chatbotClose" title="Cerrar" aria-label="Cerrar asistente">
+                        <i class="bx bx-x"></i>
+                    </button>
+                </div>
             </div>
 
-            <div class="chatbot-messages" id="chatbotMessages">
-                </div>
+            <div class="chatbot-messages" id="chatbotMessages"></div>
+
+            <div class="chatbot-suggestions">
+                <button type="button" class="chatbot-chip" data-prompt="Tasas de hoy">Tasas de hoy</button>
+                <button type="button" class="chatbot-chip" data-prompt="10 USD a Bs">10 USD a Bs</button>
+                <button type="button" class="chatbot-chip" data-prompt="1.000 Bs a USD">1.000 Bs a USD</button>
+            </div>
 
             <div class="recording-indicator" id="recordingIndicator">
                 <div class="recording-dot"></div>
@@ -244,29 +307,31 @@
 
             <div class="chatbot-input">
                 <div class="chatbot-input-container">
-                    <input type="text" class="chatbot-text-input" id="chatbotInput" placeholder="Escribe un mensaje...">
-                    <button class="chatbot-btn chatbot-btn-audio" id="chatbotAudio">
-                        <i class="bi bi-mic"></i>
+                    <input type="text" class="chatbot-text-input" id="chatbotInput" placeholder="Pregunta o convierte (ej: 1.000 Bs a USD)...">
+                    <button class="chatbot-btn chatbot-btn-audio" id="chatbotAudio" aria-label="Grabar audio">
+                        <i class="bx bx-microphone"></i>
                     </button>
-                    <button class="chatbot-btn chatbot-btn-send" id="chatbotSend">
-                        <i class="bi bi-send"></i>
+                    <button class="chatbot-btn chatbot-btn-send" id="chatbotSend" aria-label="Enviar mensaje">
+                        <i class="bx bx-send"></i>
                     </button>
                 </div>
             </div>
         </div>
     </div>
+
     <footer class="py-5 text-center border-top">
-        <span class="mono small text-secondary">LiveMonitor // Hecho por <a class="fw-bold text-decoration-none text-dark" href="https://github.com/CristianXDev/">CristianXDev</a> con <span class="text-danger">❤</span> desde Venezuela // 2026</span>
+        <span class="mono small footer-text">LiveMonitor &mdash; Desarrollado por <a class="brand-nitro" href="https://github.com/CristianXDev/" target="_blank" rel="noopener noreferrer">nitro</a> &middot; 2026</span>
     </footer>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-        <script src="js/main.js"></script>
-        <script src="js/prices.js"></script>
-        <script src="js/contact-whatsapp.js"></script>
-        <script src="js/chatbot.js"></script>
-        <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/prices.js"></script>
+    <script src="js/contact-whatsapp.js"></script>
+    <script src="js/chatbot.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script>
-        // Inicializar animaciones AOS
         AOS.init({ duration: 800, once: true });
     </script>
-    </body>
+</body>
 </html>

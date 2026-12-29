@@ -9,13 +9,14 @@ class LiveMonitorChatbot {
     this.conversationHistory = [];
     this.maxHistory = 10;
 
-    this.currentMimeType = '';
+    this.currentMimeType = "";
     this.recordStartTime = 0;
 
     this.init();
   }
 
   init() {
+    if (!document.getElementById("chatbotToggle")) return;
     this.bindEvents();
     this.loadExchangeRates();
     this.loadHistory();
@@ -23,20 +24,49 @@ class LiveMonitorChatbot {
   }
 
   bindEvents() {
-    document.getElementById("chatbotToggle").addEventListener("click", () => this.toggleChat());
-    document.getElementById("chatbotClose").addEventListener("click", () => this.closeChat());
-    document.getElementById("chatbotSend").addEventListener("click", () => this.sendMessage());
-    document.getElementById("chatbotInput").addEventListener("keypress", (e) => {
-      if (e.key === "Enter") this.sendMessage();
+    document
+      .getElementById("chatbotToggle")
+      ?.addEventListener("click", () => this.toggleChat());
+    document
+      .getElementById("chatbotClose")
+      ?.addEventListener("click", () => this.closeChat());
+    document
+      .getElementById("chatbotClear")
+      ?.addEventListener("click", () => this.clearChat());
+    document
+      .getElementById("chatbotSend")
+      ?.addEventListener("click", () => this.sendMessage());
+    document
+      .getElementById("chatbotInput")
+      ?.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") this.sendMessage();
+      });
+    document
+      .getElementById("chatbotAudio")
+      ?.addEventListener("click", () => this.toggleRecording());
+
+    document.querySelectorAll(".chatbot-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const prompt = chip.getAttribute("data-prompt");
+        if (!prompt) return;
+        const input = document.getElementById("chatbotInput");
+        if (input) {
+          input.value = prompt;
+          this.sendMessage();
+        }
+      });
     });
-    document.getElementById("chatbotAudio").addEventListener("click", () => this.toggleRecording());
   }
 
   toggleChat() {
     this.isOpen = !this.isOpen;
     const container = document.querySelector(".chatbot-container");
+    if (!container) return;
     if (this.isOpen) {
       container.classList.add("chat-open");
+      setTimeout(() => {
+        document.getElementById("chatbotInput")?.focus();
+      }, 250);
     } else {
       container.classList.remove("chat-open");
     }
@@ -44,7 +74,66 @@ class LiveMonitorChatbot {
 
   closeChat() {
     this.isOpen = false;
-    document.querySelector(".chatbot-container").classList.remove("chat-open");
+    document.querySelector(".chatbot-container")?.classList.remove("chat-open");
+  }
+
+  clearChat() {
+    this.conversationHistory = [];
+    localStorage.removeItem("chatbot_history");
+    const messagesContainer = document.getElementById("chatbotMessages");
+    if (messagesContainer) {
+      messagesContainer.innerHTML = "";
+    }
+    this.addMessage(
+      "Conversación reiniciada. ¿En qué tasa o conversión te puedo ayudar?",
+      "bot"
+    );
+  }
+
+  formatNumber(value, decimals = 2) {
+    if (typeof value !== "number" || !Number.isFinite(value)) return "0,00";
+    return new Intl.NumberFormat("es-VE", {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    }).format(value);
+  }
+
+  parseLocaleNumber(raw) {
+    if (!raw) return NaN;
+    let s = String(raw).trim().replace(/\s+/g, "");
+
+    const hasDot = s.includes(".");
+    const hasComma = s.includes(",");
+
+    if (hasDot && hasComma) {
+      // El último separador determina el decimal (1.000,50 vs 1,000.50)
+      if (s.lastIndexOf(",") > s.lastIndexOf(".")) {
+        s = s.replace(/\./g, "").replace(",", ".");
+      } else {
+        s = s.replace(/,/g, "");
+      }
+    } else if (hasDot) {
+      // Si es patrón de miles (ej: 1.000 o 12.500.000), quitar los puntos
+      if (/^\d{1,3}(\.\d{3})+$/.test(s)) {
+        s = s.replace(/\./g, "");
+      }
+    } else if (hasComma) {
+      if (/^\d{1,3}(,\d{3})+$/.test(s)) {
+        s = s.replace(/,/g, "");
+      } else {
+        s = s.replace(",", ".");
+      }
+    }
+
+    return parseFloat(s);
+  }
+
+  normalizeText(text) {
+    return text
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim();
   }
 
   async loadExchangeRates() {
@@ -53,10 +142,14 @@ class LiveMonitorChatbot {
     const now = Date.now();
 
     if (cached) {
-      const parsedCache = JSON.parse(cached);
-      if (now - parsedCache.timestamp < 10 * 60 * 1000) {
-        this.exchangeRates = parsedCache.data;
-        return;
+      try {
+        const parsedCache = JSON.parse(cached);
+        if (now - parsedCache.timestamp < 10 * 60 * 1000 && parsedCache.data) {
+          this.exchangeRates = parsedCache.data;
+          return;
+        }
+      } catch (e) {
+        console.warn("Cache inválido en chatbot, recargando...");
       }
     }
 
@@ -69,7 +162,7 @@ class LiveMonitorChatbot {
       ];
 
       const [uOfi, uPara, eOfi, ePara] = await Promise.all(
-        urls.map((url) => fetch(url).then((res) => res.json())),
+        urls.map((url) => fetch(url).then((res) => res.json()))
       );
 
       this.exchangeRates = { uOfi, uPara, eOfi, ePara };
@@ -79,7 +172,7 @@ class LiveMonitorChatbot {
         JSON.stringify({
           timestamp: now,
           data: this.exchangeRates,
-        }),
+        })
       );
     } catch (error) {
       console.error("Error loading exchange rates:", error);
@@ -91,20 +184,30 @@ class LiveMonitorChatbot {
 
     const { uOfi, uPara, eOfi, ePara } = this.exchangeRates;
 
-    return `TASAS ACTUALES (VES):\n- Dólar Oficial: ${uOfi?.promedio?.toFixed(2) || "N/A"} Bs\n- Dólar Paralelo: ${uPara?.promedio?.toFixed(2) || "N/A"} Bs\n- Euro Oficial: ${eOfi?.promedio?.toFixed(2) || "N/A"} Bs\n- Euro Paralelo: ${ePara?.promedio?.toFixed(2) || "N/A"} Bs`;
+    return [
+      "TASAS ACTUALES (VES por unidad):",
+      `- Dólar Oficial (BCV): ${uOfi?.promedio ? this.formatNumber(uOfi.promedio) : "N/A"} Bs`,
+      `- Dólar Paralelo: ${uPara?.promedio ? this.formatNumber(uPara.promedio) : "N/A"} Bs`,
+      `- Euro Oficial (BCV): ${eOfi?.promedio ? this.formatNumber(eOfi.promedio) : "N/A"} Bs`,
+      `- Euro Paralelo: ${ePara?.promedio ? this.formatNumber(ePara.promedio) : "N/A"} Bs`,
+    ].join("\n");
   }
 
   saveHistory() {
     localStorage.setItem(
       "chatbot_history",
-      JSON.stringify(this.conversationHistory.slice(-this.maxHistory)),
+      JSON.stringify(this.conversationHistory.slice(-this.maxHistory))
     );
   }
 
   loadHistory() {
     const saved = localStorage.getItem("chatbot_history");
     if (saved) {
-      this.conversationHistory = JSON.parse(saved);
+      try {
+        this.conversationHistory = JSON.parse(saved);
+      } catch {
+        this.conversationHistory = [];
+      }
     }
   }
 
@@ -113,51 +216,71 @@ class LiveMonitorChatbot {
     this.saveHistory();
   }
 
+  isDirectConversionQuery(message) {
+    const norm = this.normalizeText(message);
+    const hasNumber = /\d/.test(norm);
+    const hasCurrency =
+      /\b(bs|ves|bolivar|bolivares|usd|dolar|dolares|eur|euro|euros|bcv|oficial|paralelo)\b|\$|€/.test(
+        norm
+      );
+    return hasNumber && hasCurrency;
+  }
+
   async sendMessage() {
     const input = document.getElementById("chatbotInput");
+    if (!input) return;
     const message = input.value.trim();
 
-    if (message) {
-      this.addMessage(message, "user");
-      this.addToHistory("user", message);
-      input.value = "";
+    if (!message) return;
 
-      this.showTypingIndicator();
+    this.addMessage(message, "user");
+    this.addToHistory("user", message);
+    input.value = "";
 
-      try {
-        const response = await this.getGroqResponse(message);
-        this.hideTypingIndicator();
-        this.addMessage(response, "bot");
-        this.addToHistory("assistant", response);
-      } catch (error) {
-        this.hideTypingIndicator();
-        const fallbackResponse = this.calculateConversion(message);
-        this.addMessage(fallbackResponse, "bot");
-        this.addToHistory("assistant", fallbackResponse);
+    if (!this.exchangeRates) {
+      await this.loadExchangeRates();
+    }
+
+    // Para conversiones numéricas exactas, respondemos con cálculo preciso local
+    // (evita errores de dirección Bs -> USD/EUR y garantiza formato 1.000,00)
+    if (this.isDirectConversionQuery(message)) {
+      const localResult = this.calculateConversion(message);
+      if (localResult && !localResult.startsWith("¿")) {
+        this.addMessage(localResult, "bot");
+        this.addToHistory("assistant", localResult);
+        return;
       }
+    }
+
+    this.showTypingIndicator();
+
+    try {
+      const response = await this.getGroqResponse(message);
+      this.hideTypingIndicator();
+      this.addMessage(response, "bot");
+      this.addToHistory("assistant", response);
+    } catch (error) {
+      this.hideTypingIndicator();
+      const fallbackResponse = this.calculateConversion(message);
+      this.addMessage(fallbackResponse, "bot");
+      this.addToHistory("assistant", fallbackResponse);
     }
   }
 
   async getGroqResponse(userMessage) {
     const ratesContext = this.getRatesContext();
 
-    const systemPrompt = `Eres un asistente financiero especializado en tasas de cambio de Venezuela.
+    const systemPrompt = `Eres el asistente financiero de LiveMonitor, especializado en tasas de cambio de Venezuela.
 
-TASAS ACTUALES:
 ${ratesContext}
 
-INSTRUCCIONES:
-- Responde de forma CONCISA (máximo 3 líneas)
-- Para conversiones: indica SOLO el resultado con la tasa usada
-- Si la pregunta es ambigua, pide aclaración específica
-- Usa formato numérico con 2 decimales
-- No des explicaciones largas, solo lo necesario
-- Si se te pide calcular una conversion, usa la taza solicitada teniendo en cuenta decimales
-
-Ejemplos:
-- "10 USD = 360.00 Bs (Dólar Oficial)"
-- "¿A qué tasa quieres convertir? Oficial o Paralelo?"
-- "Las tasas están actualizadas al momento"`;
+REGLAS OBLIGATORIAS:
+- Responde de forma concisa y profesional (máximo 3 líneas).
+- Formato numérico venezolano: usa PUNTO para miles y COMA para decimales (ej: 1.000,00 Bs).
+- Para convertir de USD o EUR a Bolívares (Bs): MULTIPLICA el monto por la tasa.
+- Para convertir de Bolívares (Bs) a USD o EUR: DIVIDE el monto entre la tasa.
+- Indica siempre la tasa utilizada (Oficial BCV o Paralelo).
+- Si la pregunta es ambigua, pide aclaración breve.`;
 
     const messages = [
       { role: "system", content: systemPrompt },
@@ -165,29 +288,23 @@ Ejemplos:
       { role: "user", content: userMessage },
     ];
 
-    try {
-      // Cambio principal: ahora consultamos a tu propia API en Vercel
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ messages: messages }),
-      });
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ messages }),
+    });
 
-      if (!response.ok) throw new Error("API request failed");
+    if (!response.ok) throw new Error("API request failed");
 
-      const data = await response.json();
-      return data.reply || "No pude generar una respuesta.";
-    } catch (error) {
-      console.error("Internal API error:", error);
-      throw error;
-    }
+    const data = await response.json();
+    return data.reply || "No pude generar una respuesta.";
   }
 
   calculateConversion(message) {
     if (!this.exchangeRates) {
-      return "Sin datos de tasas. Verifica en la página principal.";
+      return "Sin datos de tasas disponibles. Intenta de nuevo en unos segundos.";
     }
 
     const { uOfi, uPara, eOfi, ePara } = this.exchangeRates;
@@ -198,45 +315,195 @@ Ejemplos:
       euroParalelo: ePara?.promedio || 0,
     };
 
-    const normalizedMsg = message.toLowerCase().trim();
+    const norm = this.normalizeText(message);
 
-    const amountMatch = normalizedMsg.match(/(\d+(?:[.,]\d+)?)/);
+    const isOficial = /\b(oficial|bcv)\b/.test(norm);
+    const isParalelo = /\b(paralelo|monitor|calle|mercado)\b/.test(norm);
+
+    const amountMatch = norm.match(/(\d+(?:[.,]\d+)*)/);
+
+    // Consultas de valor sin monto
     if (!amountMatch) {
-      return "No encontré una cantidad. Ej: '10 dólares a la tasa oficial'";
+      if (/\b(dolar|usd)\b|\$/.test(norm)) {
+        if (isOficial)
+          return `Dólar Oficial (BCV): ${this.formatNumber(rates.dolarOficial)} Bs`;
+        if (isParalelo)
+          return `Dólar Paralelo: ${this.formatNumber(rates.dolarParalelo)} Bs`;
+        return `USD Oficial: ${this.formatNumber(rates.dolarOficial)} Bs\nUSD Paralelo: ${this.formatNumber(rates.dolarParalelo)} Bs`;
+      }
+      if (/\b(euro|eur)\b|€/.test(norm)) {
+        if (isOficial)
+          return `Euro Oficial (BCV): ${this.formatNumber(rates.euroOficial)} Bs`;
+        if (isParalelo)
+          return `Euro Paralelo: ${this.formatNumber(rates.euroParalelo)} Bs`;
+        return `EUR Oficial: ${this.formatNumber(rates.euroOficial)} Bs\nEUR Paralelo: ${this.formatNumber(rates.euroParalelo)} Bs`;
+      }
+      if (/(tasa|tasas|precio|valor|hoy|actual|cuanto)/.test(norm)) {
+        return [
+          `USD Oficial: ${this.formatNumber(rates.dolarOficial)} Bs`,
+          `USD Paralelo: ${this.formatNumber(rates.dolarParalelo)} Bs`,
+          `EUR Oficial: ${this.formatNumber(rates.euroOficial)} Bs`,
+          `EUR Paralelo: ${this.formatNumber(rates.euroParalelo)} Bs`,
+        ].join("\n");
+      }
+      return "Indica un monto y moneda. Ej: '1.000 Bs a dólares' o '10 USD a Bs oficial'.";
     }
 
-    const amount = parseFloat(amountMatch[1].replace(",", "."));
-
-    const isEuro = normalizedMsg.includes("euro") || normalizedMsg.includes("eur");
-    const isDollar = normalizedMsg.includes("dolar") || normalizedMsg.includes("usd") || normalizedMsg.includes("$");
-    const isOficial = normalizedMsg.includes("oficial");
-    const isParalelo = normalizedMsg.includes("paralelo");
-
-    if (isEuro) {
-      if (isOficial) return `${amount} EUR = ${(amount * rates.euroOficial).toFixed(2)} Bs (Oficial)`;
-      if (isParalelo) return `${amount} EUR = ${(amount * rates.euroParalelo).toFixed(2)} Bs (Paralelo)`;
-      return `${amount} EUR = ${(amount * rates.euroOficial).toFixed(2)} Bs (Oficial) / ${(amount * rates.euroParalelo).toFixed(2)} Bs (Paralelo)`;
+    const amount = this.parseLocaleNumber(amountMatch[1]);
+    if (isNaN(amount) || amount < 0) {
+      return "No pude interpretar el monto. Ej: '1.000 Bs a dólares'.";
     }
 
-    if (isDollar || (!isEuro && amountMatch)) {
-      if (isOficial) return `${amount} USD = ${(amount * rates.dolarOficial).toFixed(2)} Bs (Oficial)`;
-      if (isParalelo) return `${amount} USD = ${(amount * rates.dolarParalelo).toFixed(2)} Bs (Paralelo)`;
-      return `${amount} USD = ${(amount * rates.dolarOficial).toFixed(2)} Bs (Oficial) / ${(amount * rates.dolarParalelo).toFixed(2)} Bs (Paralelo)`;
+    const formattedAmount = this.formatNumber(amount);
+
+    const bsRegex = /\b(bs\.?|bss\.?|ves|bolivar|bolivares)\b/;
+    const usdRegex = /\b(dolar|dolares|usd|dollar|dollars)\b|\$/;
+    const eurRegex = /\b(euro|euros|eur)\b|€/;
+
+    // Patrones explícitos de dirección ("X <origen> a/en <destino>")
+    const hasToBs =
+      /\b(a|en|para)\s+(bs\.?|bss\.?|ves|bolivar|bolivares)\b/.test(norm);
+    const hasToUsd =
+      /\b(a|en|para)\s+(un\s+|los\s+)?(dolar|dolares|usd|\$)/.test(norm);
+    const hasToEur =
+      /\b(a|en|para)\s+(un\s+|los\s+)?(euro|euros|eur|€)/.test(norm);
+
+    const hasBsFirst =
+      new RegExp(
+        `${amountMatch[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*(bs\\.?|bss\\.?|ves|bolivar|bolivares)\\b`
+      ).test(norm) ||
+      /\b(de|desde)\s+(bs\.?|bss\.?|ves|bolivar|bolivares)\b/.test(norm);
+
+    const hasUsdFirst =
+      new RegExp(
+        `(\\$\\s*)?${amountMatch[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*(dolar|dolares|usd|\\$)`
+      ).test(norm) ||
+      /\$\s*\d/.test(norm) ||
+      /\b(de|desde)\s+(dolar|dolares|usd)\b/.test(norm);
+
+    const hasEurFirst =
+      new RegExp(
+        `(€\\s*)?${amountMatch[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*(euro|euros|eur|€)`
+      ).test(norm) ||
+      /€\s*\d/.test(norm) ||
+      /\b(de|desde)\s+(euro|euros|eur)\b/.test(norm);
+
+    const hasBs = bsRegex.test(norm);
+    const hasUsd = usdRegex.test(norm);
+    const hasEur = eurRegex.test(norm);
+
+    // 1. Conversión DESDE Bolívares hacia USD o EUR
+    if (
+      hasBsFirst ||
+      (hasBs && (hasToUsd || hasToEur)) ||
+      (hasBs && !hasToBs && !hasUsdFirst && !hasEurFirst)
+    ) {
+      const targetEur = hasToEur || (hasEur && !hasUsd);
+      const targetUsd = hasToUsd || (hasUsd && !hasEur);
+
+      if (targetEur && !targetUsd) {
+        if (isOficial) {
+          return `${formattedAmount} Bs = ${this.formatNumber(amount / rates.euroOficial)} € (Euro Oficial)`;
+        }
+        if (isParalelo) {
+          return `${formattedAmount} Bs = ${this.formatNumber(amount / rates.euroParalelo)} € (Euro Paralelo)`;
+        }
+        return [
+          `${formattedAmount} Bs equivalen a:`,
+          `• ${this.formatNumber(amount / rates.euroOficial)} € (Oficial)`,
+          `• ${this.formatNumber(amount / rates.euroParalelo)} € (Paralelo)`,
+        ].join("\n");
+      }
+
+      if (targetUsd && !targetEur) {
+        if (isOficial) {
+          return `${formattedAmount} Bs = ${this.formatNumber(amount / rates.dolarOficial)} $ (Dólar Oficial)`;
+        }
+        if (isParalelo) {
+          return `${formattedAmount} Bs = ${this.formatNumber(amount / rates.dolarParalelo)} $ (Dólar Paralelo)`;
+        }
+        return [
+          `${formattedAmount} Bs equivalen a:`,
+          `• ${this.formatNumber(amount / rates.dolarOficial)} $ (Oficial)`,
+          `• ${this.formatNumber(amount / rates.dolarParalelo)} $ (Paralelo)`,
+        ].join("\n");
+      }
+
+      // Si solo dijo "1.000 Bs" o "1.000 bs a monedas", mostrar todas
+      if (isOficial) {
+        return [
+          `${formattedAmount} Bs (Tasa Oficial):`,
+          `• ${this.formatNumber(amount / rates.dolarOficial)} USD`,
+          `• ${this.formatNumber(amount / rates.euroOficial)} EUR`,
+        ].join("\n");
+      }
+      if (isParalelo) {
+        return [
+          `${formattedAmount} Bs (Tasa Paralelo):`,
+          `• ${this.formatNumber(amount / rates.dolarParalelo)} USD`,
+          `• ${this.formatNumber(amount / rates.euroParalelo)} EUR`,
+        ].join("\n");
+      }
+      return [
+        `${formattedAmount} Bs equivalen a:`,
+        `• USD Oficial: ${this.formatNumber(amount / rates.dolarOficial)} $`,
+        `• USD Paralelo: ${this.formatNumber(amount / rates.dolarParalelo)} $`,
+        `• EUR Oficial: ${this.formatNumber(amount / rates.euroOficial)} €`,
+        `• EUR Paralelo: ${this.formatNumber(amount / rates.euroParalelo)} €`,
+      ].join("\n");
     }
 
-    if (/cuanto.*son|cuanto.*vale|valor|precio/i.test(message)) {
-      if (/dolar.*oficial/i.test(message)) return `Dólar Oficial: ${rates.dolarOficial.toFixed(2)} Bs`;
-      if (/dolar.*paralelo/i.test(message)) return `Dólar Paralelo: ${rates.dolarParalelo.toFixed(2)} Bs`;
-      if (/euro.*oficial/i.test(message)) return `Euro Oficial: ${rates.euroOficial.toFixed(2)} Bs`;
-      if (/euro.*paralelo/i.test(message)) return `Euro Paralelo: ${rates.euroParalelo.toFixed(2)} Bs`;
-      return `USD Oficial: ${rates.dolarOficial.toFixed(2)} Bs | Paralelo: ${rates.dolarParalelo.toFixed(2)} Bs`;
+    // 2. Conversión cruzada USD -> EUR
+    if (hasUsdFirst && hasToEur) {
+      const rateUsd = isParalelo ? rates.dolarParalelo : rates.dolarOficial;
+      const rateEur = isParalelo ? rates.euroParalelo : rates.euroOficial;
+      const label = isParalelo ? "Paralelo" : "Oficial";
+      const bsVal = amount * rateUsd;
+      return `${formattedAmount} USD = ${this.formatNumber(bsVal / rateEur)} EUR (${label})`;
     }
 
-    return "¿A qué tasa quieres convertir? Ej: '10 dólares a la tasa oficial'";
+    // 3. Conversión cruzada EUR -> USD
+    if (hasEurFirst && hasToUsd) {
+      const rateUsd = isParalelo ? rates.dolarParalelo : rates.dolarOficial;
+      const rateEur = isParalelo ? rates.euroParalelo : rates.euroOficial;
+      const label = isParalelo ? "Paralelo" : "Oficial";
+      const bsVal = amount * rateEur;
+      return `${formattedAmount} EUR = ${this.formatNumber(bsVal / rateUsd)} USD (${label})`;
+    }
+
+    // 4. Conversión DESDE Euro hacia Bolívares
+    if (hasEur && !hasUsd) {
+      if (isOficial) {
+        return `${formattedAmount} EUR = ${this.formatNumber(amount * rates.euroOficial)} Bs (Oficial)`;
+      }
+      if (isParalelo) {
+        return `${formattedAmount} EUR = ${this.formatNumber(amount * rates.euroParalelo)} Bs (Paralelo)`;
+      }
+      return [
+        `${formattedAmount} EUR equivalen a:`,
+        `• ${this.formatNumber(amount * rates.euroOficial)} Bs (Oficial)`,
+        `• ${this.formatNumber(amount * rates.euroParalelo)} Bs (Paralelo)`,
+      ].join("\n");
+    }
+
+    // 5. Conversión DESDE Dólar hacia Bolívares (default)
+    if (isOficial) {
+      return `${formattedAmount} USD = ${this.formatNumber(amount * rates.dolarOficial)} Bs (Oficial)`;
+    }
+    if (isParalelo) {
+      return `${formattedAmount} USD = ${this.formatNumber(amount * rates.dolarParalelo)} Bs (Paralelo)`;
+    }
+    return [
+      `${formattedAmount} USD equivalen a:`,
+      `• ${this.formatNumber(amount * rates.dolarOficial)} Bs (Oficial)`,
+      `• ${this.formatNumber(amount * rates.dolarParalelo)} Bs (Paralelo)`,
+    ].join("\n");
   }
 
   showTypingIndicator() {
     const messagesContainer = document.getElementById("chatbotMessages");
+    if (!messagesContainer) return;
+    this.hideTypingIndicator();
     const indicator = document.createElement("div");
     indicator.className = "message message-bot typing-indicator";
     indicator.id = "typingIndicator";
@@ -252,6 +519,7 @@ Ejemplos:
 
   addMessage(text, sender) {
     const messagesContainer = document.getElementById("chatbotMessages");
+    if (!messagesContainer) return;
     const messageDiv = document.createElement("div");
     messageDiv.className = `message message-${sender}`;
     messageDiv.textContent = text;
@@ -262,14 +530,15 @@ Ejemplos:
 
   addAudioMessage(audioBlob, duration) {
     const messagesContainer = document.getElementById("chatbotMessages");
+    if (!messagesContainer) return;
     const messageDiv = document.createElement("div");
-    messageDiv.className = "message message-user";
+    messageDiv.className = "message message-user message-audio-wrapper";
 
     const audioContainer = document.createElement("div");
     audioContainer.className = "audio-message";
 
     const icon = document.createElement("i");
-    icon.className = "bi bi-mic-fill audio-icon";
+    icon.className = "bx bx-microphone audio-icon";
 
     const audio = document.createElement("audio");
     audio.controls = true;
@@ -289,22 +558,24 @@ Ejemplos:
   }
 
   addWelcomeMessage() {
-    setTimeout(() => {
-      this.addMessage(
-        "¡Hola! Soy el asistente de LiveMonitor. Pregúntame sobre tasas de cambio o conversiones.",
-        "bot",
-      );
-    }, 1000);
+    const messagesContainer = document.getElementById("chatbotMessages");
+    if (!messagesContainer) return;
+    if (messagesContainer.children.length > 0) return;
+
+    this.addMessage(
+      "Hola, soy el asistente de LiveMonitor. Pregúntame por las tasas actuales o convierte entre Bs, USD y EUR.",
+      "bot"
+    );
   }
 
   getSupportedMimeType() {
     const types = [
-      'audio/webm;codecs=opus',
-      'audio/mp4',
-      'audio/ogg;codecs=opus',
-      'audio/webm'
+      "audio/webm;codecs=opus",
+      "audio/mp4",
+      "audio/ogg;codecs=opus",
+      "audio/webm",
     ];
-    return types.find(type => MediaRecorder.isTypeSupported(type)) || '';
+    return types.find((type) => MediaRecorder.isTypeSupported(type)) || "";
   }
 
   async toggleRecording() {
@@ -318,7 +589,10 @@ Ejemplos:
         });
 
         this.currentMimeType = this.getSupportedMimeType();
-        this.mediaRecorder = new MediaRecorder(stream, { mimeType: this.currentMimeType });
+        const options = this.currentMimeType
+          ? { mimeType: this.currentMimeType }
+          : undefined;
+        this.mediaRecorder = new MediaRecorder(stream, options);
         this.audioChunks = [];
 
         this.mediaRecorder.ondataavailable = (event) => {
@@ -328,29 +602,42 @@ Ejemplos:
         this.mediaRecorder.onstop = async () => {
           const durationSeconds = (Date.now() - this.recordStartTime) / 1000;
 
-          const audioBlob = new Blob(this.audioChunks, { type: this.currentMimeType });
-          const fileExtension = this.currentMimeType.includes('mp4') ? 'm4a' : 'webm';
+          const audioBlob = new Blob(this.audioChunks, {
+            type: this.currentMimeType || "audio/webm",
+          });
+          const fileExtension = this.currentMimeType.includes("mp4")
+            ? "m4a"
+            : "webm";
 
           this.addAudioMessage(audioBlob, durationSeconds);
 
           this.showTypingIndicator();
           try {
-            const transcription = await this.transcribeAudio(audioBlob, fileExtension);
+            const transcription = await this.transcribeAudio(
+              audioBlob,
+              fileExtension
+            );
             this.hideTypingIndicator();
             this.addMessage(transcription, "user");
             this.addToHistory("user", transcription);
 
-            this.showTypingIndicator();
-            const response = await this.getGroqResponse(transcription);
-            this.hideTypingIndicator();
-            this.addMessage(response, "bot");
-            this.addToHistory("assistant", response);
+            if (this.isDirectConversionQuery(transcription)) {
+              const localResult = this.calculateConversion(transcription);
+              this.addMessage(localResult, "bot");
+              this.addToHistory("assistant", localResult);
+            } else {
+              this.showTypingIndicator();
+              const response = await this.getGroqResponse(transcription);
+              this.hideTypingIndicator();
+              this.addMessage(response, "bot");
+              this.addToHistory("assistant", response);
+            }
           } catch (error) {
             console.error("Fallo en el flujo de voz:", error);
             this.hideTypingIndicator();
             this.addMessage(
-              "Lo siento, hubo un error procesando el audio. Por favor, intenta de nuevo o escribe tu mensaje.",
-              "bot",
+              "No se pudo procesar el audio. Intenta de nuevo o escribe tu consulta.",
+              "bot"
             );
           }
 
@@ -361,46 +648,42 @@ Ejemplos:
         this.recordStartTime = Date.now();
 
         this.isRecording = true;
-        audioBtn.classList.add("recording");
-        indicator.classList.add("active");
+        audioBtn?.classList.add("recording");
+        indicator?.classList.add("active");
       } catch (error) {
         console.error("Error accessing microphone:", error);
-        alert("No se pudo acceder al micrófono. Verifica los permisos de tu navegador.");
+        this.addMessage(
+          "No se pudo acceder al micrófono. Verifica los permisos del navegador.",
+          "bot"
+        );
       }
     } else {
-      this.mediaRecorder.stop();
+      this.mediaRecorder?.stop();
       this.isRecording = false;
-      audioBtn.classList.remove("recording");
-      indicator.classList.remove("active");
+      audioBtn?.classList.remove("recording");
+      indicator?.classList.remove("active");
     }
   }
 
-  async transcribeAudio(audioBlob, fileExtension = 'webm') {
-    try {
-      const formData = new FormData();
-      formData.append("file", audioBlob, `audio.${fileExtension}`);
+  async transcribeAudio(audioBlob, fileExtension = "webm") {
+    const formData = new FormData();
+    formData.append("file", audioBlob, `audio.${fileExtension}`);
+    formData.append("model", "whisper-large-v3");
+    formData.append("language", "es");
+    formData.append("temperature", "0.0");
 
-      // ¡ESTO ES LO QUE FALTABA! Los parámetros obligatorios de Groq
-      formData.append("model", "whisper-large-v3");
-      formData.append("language", "es");
-      formData.append("temperature", "0.0");
+    const response = await fetch("/api/transcribe", {
+      method: "POST",
+      body: formData,
+    });
 
-      const response = await fetch("/api/transcribe", {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error || "Transcription failed by internal API");
-      }
-
-      const data = await response.json();
-      return data.text || "No se pudo transcribir el audio.";
-    } catch (error) {
-      console.error("Transcription error:", error);
-      throw error;
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.error || "Transcription failed");
     }
+
+    const data = await response.json();
+    return data.text || "No se pudo transcribir el audio.";
   }
 
   formatDuration(seconds) {
