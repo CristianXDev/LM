@@ -14,30 +14,14 @@ function updateNavbarState() {
   }
 }
 
-let menuIconTimer = null;
-
-function swapMenuIcon(isOpen) {
-  const icon = menuToggle?.querySelector("i");
-  if (!menuToggle || !icon) return;
-
-  window.clearTimeout(menuIconTimer);
-  menuToggle.classList.add("is-switching");
-
-  menuIconTimer = window.setTimeout(() => {
-    icon.classList.toggle("bx-menu-alt-left", !isOpen);
-    icon.classList.toggle("bx-x", isOpen);
-    menuToggle.classList.remove("is-switching");
-  }, 130);
-}
-
 function openMenu() {
   if (!menuOverlay) return;
   menuOverlay.classList.add("open");
   menuOverlay.setAttribute("aria-hidden", "false");
   document.body.classList.add("nav-open");
+  menuToggle?.classList.add("is-open");
   menuToggle?.setAttribute("aria-expanded", "true");
   menuToggle?.setAttribute("aria-label", "Cerrar menú");
-  swapMenuIcon(true);
 }
 
 function closeMenu() {
@@ -45,9 +29,9 @@ function closeMenu() {
   menuOverlay.classList.remove("open");
   menuOverlay.setAttribute("aria-hidden", "true");
   document.body.classList.remove("nav-open");
+  menuToggle?.classList.remove("is-open");
   menuToggle?.setAttribute("aria-expanded", "false");
   menuToggle?.setAttribute("aria-label", "Abrir menú");
-  swapMenuIcon(false);
 }
 
 window.addEventListener("scroll", updateNavbarState, { passive: true });
